@@ -1,3 +1,4 @@
+
 package mattiazerbini.gestionale_cassoni.services;
 
 import mattiazerbini.gestionale_cassoni.entities.Utente;
@@ -16,7 +17,10 @@ public class UtenteService {
     private final UtenteRepository utenteRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UtenteService(UtenteRepository utenteRepository, PasswordEncoder passwordEncoder) {
+    public UtenteService(
+            UtenteRepository utenteRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.utenteRepository = utenteRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -29,23 +33,44 @@ public class UtenteService {
         return utenteRepository.findById(id);
     }
 
+    // CREA UN NUOVO UTENTE
     public Utente salvaUtente(Utente utente) {
-        utente.setPassword(passwordEncoder.encode(utente.getPassword()));
-        if (utenteRepository.existsByNicknameIgnoreCase(utente.getNickname())) {
-            throw new ConflictException("Nickname già in utilizzo!");
+
+        if (utenteRepository.existsByNicknameIgnoreCase(
+                utente.getNickname()
+        )) {
+            throw new ConflictException(
+                    "Nickname già in utilizzo!"
+            );
         }
 
-        utente.setPassword(passwordEncoder.encode(utente.getPassword()));
+        // Codifichiamo la password UNA SOLA VOLTA
+        utente.setPassword(
+                passwordEncoder.encode(utente.getPassword())
+        );
+
         return utenteRepository.save(utente);
     }
 
-    public Utente modificaUtente(Long id, Utente utenteModificato) {
+    // MODIFICA UN UTENTE
+    public Utente modificaUtente(
+            Long id,
+            Utente utenteModificato
+    ) {
 
         Utente utente = utenteRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Utente non trovato"));
+                .orElseThrow(() ->
+                        new NotFoundException("Utente non trovato")
+                );
 
-        if (utenteRepository.existsByNicknameIgnoreCaseAndIdNot(utente.getNickname(), id)) {
-            throw new ConflictException("Nickname già in utilizzo!");
+        // Controlliamo il nuovo nickname
+        if (utenteRepository.existsByNicknameIgnoreCaseAndIdNot(
+                utenteModificato.getNickname(),
+                id
+        )) {
+            throw new ConflictException(
+                    "Nickname già in utilizzo!"
+            );
         }
 
         utente.setNome(utenteModificato.getNome());
@@ -57,31 +82,40 @@ public class UtenteService {
         return utenteRepository.save(utente);
     }
 
+    // DISATTIVA UN UTENTE
     public Utente disattivaUtente(Long id) {
 
         Utente utente = utenteRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Utente non trovato"));
+                .orElseThrow(() ->
+                        new NotFoundException("Utente non trovato")
+                );
 
         utente.setAttivo(false);
 
         return utenteRepository.save(utente);
     }
 
+    // ATTIVA UN UTENTE
     public Utente attivaUtente(Long id) {
 
         Utente utente = utenteRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Utente non trovato"));
+                .orElseThrow(() ->
+                        new NotFoundException("Utente non trovato")
+                );
 
         utente.setAttivo(true);
 
         return utenteRepository.save(utente);
     }
 
+    // CERCA UN UTENTE PER NICKNAME
     public Utente trovaPerNickname(String nickname) {
 
         return utenteRepository
                 .findByNicknameIgnoreCase(nickname)
-                .orElseThrow(() -> new NotFoundException("Credenziali non valide"));
+                .orElseThrow(() ->
+                        new NotFoundException("Credenziali non valide")
+                );
     }
 
     public List<Utente> trovaUtentiAttivi() {
