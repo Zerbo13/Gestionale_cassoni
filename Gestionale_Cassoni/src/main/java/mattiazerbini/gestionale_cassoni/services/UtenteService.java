@@ -25,10 +25,12 @@ public class UtenteService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // RESTITUISCE TUTTI GLI UTENTI
     public List<Utente> trovaTuttiGliUtenti() {
         return utenteRepository.findAll();
     }
 
+    // CERCA UN UTENTE PER ID
     public Optional<Utente> trovaUtentePerId(Long id) {
         return utenteRepository.findById(id);
     }
@@ -52,7 +54,7 @@ public class UtenteService {
         return utenteRepository.save(utente);
     }
 
-    // MODIFICA UN UTENTE
+    // MODIFICA I DATI DI UN UTENTE
     public Utente modificaUtente(
             Long id,
             Utente utenteModificato
@@ -63,7 +65,7 @@ public class UtenteService {
                         new NotFoundException("Utente non trovato")
                 );
 
-        // Controlliamo il nuovo nickname
+        // Controlliamo che il nuovo nickname non sia già utilizzato
         if (utenteRepository.existsByNicknameIgnoreCaseAndIdNot(
                 utenteModificato.getNickname(),
                 id
@@ -78,6 +80,26 @@ public class UtenteService {
         utente.setNickname(utenteModificato.getNickname());
         utente.setRuolo(utenteModificato.getRuolo());
         utente.setMezzo(utenteModificato.getMezzo());
+
+        // La password esistente viene conservata
+        return utenteRepository.save(utente);
+    }
+
+    // REIMPOSTA LA PASSWORD DI UN UTENTE
+    public Utente aggiornaPassword(
+            Long id,
+            String nuovaPassword
+    ) {
+
+        Utente utente = utenteRepository.findById(id)
+                .orElseThrow(() ->
+                        new NotFoundException("Utente non trovato")
+                );
+
+        // Codifichiamo la nuova password UNA SOLA VOLTA
+        utente.setPassword(
+                passwordEncoder.encode(nuovaPassword)
+        );
 
         return utenteRepository.save(utente);
     }
@@ -118,6 +140,7 @@ public class UtenteService {
                 );
     }
 
+    // RESTITUISCE GLI UTENTI ATTIVI
     public List<Utente> trovaUtentiAttivi() {
         return utenteRepository.findByAttivoTrue();
     }
