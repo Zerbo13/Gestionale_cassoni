@@ -1,3 +1,4 @@
+
 package mattiazerbini.gestionale_cassoni.dto;
 
 import jakarta.validation.constraints.NotBlank;
@@ -18,11 +19,19 @@ public class UtenteUpdateRequest {
 
     private Long mezzoId;
 
+    // Facoltativa: se vuota, la password attuale viene conservata
+    private String password;
+
     public UtenteUpdateRequest() {
     }
 
-    public UtenteUpdateRequest(String nome, String cognome, String nickname, String ruolo, Long mezzoId) {
-
+    public UtenteUpdateRequest(
+            String nome,
+            String cognome,
+            String nickname,
+            String ruolo,
+            Long mezzoId
+    ) {
         this.nome = nome;
         this.cognome = cognome;
         this.nickname = nickname;
@@ -68,5 +77,13 @@ public class UtenteUpdateRequest {
 
     public void setMezzoId(Long mezzoId) {
         this.mezzoId = mezzoId;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

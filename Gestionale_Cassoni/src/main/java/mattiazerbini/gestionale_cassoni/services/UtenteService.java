@@ -25,12 +25,10 @@ public class UtenteService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // RESTITUISCE TUTTI GLI UTENTI
     public List<Utente> trovaTuttiGliUtenti() {
         return utenteRepository.findAll();
     }
 
-    // CERCA UN UTENTE PER ID
     public Optional<Utente> trovaUtentePerId(Long id) {
         return utenteRepository.findById(id);
     }
@@ -46,7 +44,7 @@ public class UtenteService {
             );
         }
 
-        // Codifichiamo la password UNA SOLA VOLTA
+        // Codifica BCrypt UNA SOLA VOLTA
         utente.setPassword(
                 passwordEncoder.encode(utente.getPassword())
         );
@@ -54,10 +52,19 @@ public class UtenteService {
         return utenteRepository.save(utente);
     }
 
-    // MODIFICA I DATI DI UN UTENTE
+    // MODIFICA UN UTENTE SENZA CAMBIARE LA PASSWORD
     public Utente modificaUtente(
             Long id,
             Utente utenteModificato
+    ) {
+        return modificaUtente(id, utenteModificato, null);
+    }
+
+    // MODIFICA UN UTENTE CON PASSWORD FACOLTATIVA
+    public Utente modificaUtente(
+            Long id,
+            Utente utenteModificato,
+            String nuovaPassword
     ) {
 
         Utente utente = utenteRepository.findById(id)
@@ -65,7 +72,7 @@ public class UtenteService {
                         new NotFoundException("Utente non trovato")
                 );
 
-        // Controlliamo che il nuovo nickname non sia già utilizzato
+        // Controllo nickname duplicato
         if (utenteRepository.existsByNicknameIgnoreCaseAndIdNot(
                 utenteModificato.getNickname(),
                 id
@@ -81,25 +88,13 @@ public class UtenteService {
         utente.setRuolo(utenteModificato.getRuolo());
         utente.setMezzo(utenteModificato.getMezzo());
 
-        // La password esistente viene conservata
-        return utenteRepository.save(utente);
-    }
+        // Cambiamo la password solamente se ne è stata inserita una nuova
+        if (nuovaPassword != null && !nuovaPassword.isBlank()) {
 
-    // REIMPOSTA LA PASSWORD DI UN UTENTE
-    public Utente aggiornaPassword(
-            Long id,
-            String nuovaPassword
-    ) {
-
-        Utente utente = utenteRepository.findById(id)
-                .orElseThrow(() ->
-                        new NotFoundException("Utente non trovato")
-                );
-
-        // Codifichiamo la nuova password UNA SOLA VOLTA
-        utente.setPassword(
-                passwordEncoder.encode(nuovaPassword)
-        );
+            utente.setPassword(
+                    passwordEncoder.encode(nuovaPassword)
+            );
+        }
 
         return utenteRepository.save(utente);
     }
@@ -140,7 +135,6 @@ public class UtenteService {
                 );
     }
 
-    // RESTITUISCE GLI UTENTI ATTIVI
     public List<Utente> trovaUtentiAttivi() {
         return utenteRepository.findByAttivoTrue();
     }

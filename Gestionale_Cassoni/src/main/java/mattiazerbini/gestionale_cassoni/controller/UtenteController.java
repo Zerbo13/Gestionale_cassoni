@@ -7,7 +7,6 @@ import mattiazerbini.gestionale_cassoni.dto.UtenteUpdateRequest;
 import mattiazerbini.gestionale_cassoni.entities.Mezzo;
 import mattiazerbini.gestionale_cassoni.entities.Ruolo;
 import mattiazerbini.gestionale_cassoni.entities.Utente;
-import mattiazerbini.gestionale_cassoni.exceptions.BadRequestException;
 import mattiazerbini.gestionale_cassoni.exceptions.NotFoundException;
 import mattiazerbini.gestionale_cassoni.services.MezzoService;
 import mattiazerbini.gestionale_cassoni.services.UtenteService;
@@ -15,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/utenti")
@@ -93,7 +91,7 @@ public class UtenteController {
         return utenteService.salvaUtente(utente);
     }
 
-    // MODIFICA I DATI DI UN UTENTE
+    // MODIFICA UN UTENTE
     @PutMapping("/{id}")
     public Utente modificaUtente(
             @PathVariable Long id,
@@ -128,30 +126,12 @@ public class UtenteController {
             utente.setMezzo(null);
         }
 
-        return utenteService.modificaUtente(id, utente);
-    }
-
-    // REIMPOSTA LA PASSWORD DI UN UTENTE
-    @PutMapping("/{id}/password")
-    public ResponseEntity<Void> aggiornaPassword(
-            @PathVariable Long id,
-            @RequestBody Map<String, String> request
-    ) {
-
-        String nuovaPassword = request.get("password");
-
-        if (nuovaPassword == null || nuovaPassword.isBlank()) {
-            throw new BadRequestException(
-                    "La nuova password è obbligatoria"
-            );
-        }
-
-        utenteService.aggiornaPassword(
+        // La password viene passata separatamente al servizio
+        return utenteService.modificaUtente(
                 id,
-                nuovaPassword
+                utente,
+                request.getPassword()
         );
-
-        return ResponseEntity.noContent().build();
     }
 
     // DISATTIVA UN UTENTE
